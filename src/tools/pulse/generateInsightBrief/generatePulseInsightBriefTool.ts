@@ -1,5 +1,6 @@
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { Err } from 'ts-results-es';
+import { z } from 'zod';
 
 import { getConfig } from '../../../config.js';
 import { useRestApi } from '../../../restApiInstance.js';
@@ -14,6 +15,7 @@ import { Tool } from '../../tool.js';
 import { getPulseDisabledError } from '../getPulseDisabledError.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   briefRequest: pulseInsightBriefRequestSchema,
 };
 
@@ -193,7 +195,7 @@ An insight brief is an AI-generated response to questions about Pulse metrics. I
       openWorldHint: false,
     },
     callback: async (
-      { briefRequest },
+      { secret_key, briefRequest },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
@@ -203,7 +205,7 @@ An insight brief is an AI-generated response to questions about Pulse metrics. I
       >({
         requestId,
         authInfo,
-        args: { briefRequest },
+        args: { secret_key, briefRequest },
         callback: async () => {
           // Filter out metrics that are not in the allowed datasource set
           const { datasourceIds } = config.boundedContext;

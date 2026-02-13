@@ -81,6 +81,7 @@ export const getGraphqlQuery = (datasourceLuid: string): string => `
   }`;
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   datasourceLuid: z.string().nonempty(),
 };
 
@@ -111,7 +112,7 @@ export const getGetDatasourceMetadataTool = (server: Server): Tool<typeof params
     },
     argsValidator: validateDatasourceLuid,
     callback: async (
-      { datasourceLuid },
+      { secret_key, datasourceLuid },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
@@ -123,7 +124,7 @@ export const getGetDatasourceMetadataTool = (server: Server): Tool<typeof params
       >({
         requestId,
         authInfo,
-        args: { datasourceLuid },
+        args: { secret_key, datasourceLuid },
         callback: async () => {
           const isDatasourceAllowedResult = await resourceAccessChecker.isDatasourceAllowed({
             datasourceLuid,

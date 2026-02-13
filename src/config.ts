@@ -83,6 +83,13 @@ export class Config {
     dnsServers: string[];
   };
   telemetry: TelemetryConfig;
+  database: {
+    host: string;
+    port: number;
+    name: string;
+    user: string;
+    password: string;
+  };
 
   getMaxResultLimit(toolName: ToolName): number | null {
     return this.maxResultLimits?.get(toolName) ?? this.maxResultLimit;
@@ -146,6 +153,11 @@ export class Config {
       OAUTH_REFRESH_TOKEN_TIMEOUT_MS: refreshTokenTimeoutMs,
       TELEMETRY_PROVIDER: telemetryProvider,
       TELEMETRY_PROVIDER_CONFIG: telemetryProviderConfig,
+      DB_HOST: dbHost,
+      DB_PORT: dbPort,
+      DB_NAME: dbName,
+      DB_USER: dbUser,
+      DB_PASSWORD: dbPassword,
     } = cleansedVars;
 
     let jwtUsername = '';
@@ -404,6 +416,21 @@ export class Config {
       uatPrivateKey || (uatPrivateKeyPath ? readFileSync(uatPrivateKeyPath, 'utf8') : '');
     this.uatKeyId = uatKeyId ?? '';
     this.jwtAdditionalPayload = jwtAdditionalPayload || '{}';
+
+    // 数据库配置必须从环境变量读取，不提供默认值以确保安全
+    if (!dbHost || !dbName || !dbUser || !dbPassword) {
+      throw new Error(
+        'Database configuration is incomplete. Please set DB_HOST, DB_NAME, DB_USER, and DB_PASSWORD in your .env file.',
+      );
+    }
+
+    this.database = {
+      host: dbHost,
+      port: parseNumber(dbPort, { defaultValue: 3306, minValue: 1, maxValue: 65535 }),
+      name: dbName,
+      user: dbUser,
+      password: dbPassword,
+    };
   }
 }
 

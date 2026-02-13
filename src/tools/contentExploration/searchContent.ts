@@ -20,6 +20,7 @@ import {
 } from './searchContentUtils.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   terms: z.string().trim().nonempty().optional(),
   limit: z.number().int().min(1).max(2000).default(100).optional(),
   orderBy: orderBySchema.optional(),
@@ -62,7 +63,7 @@ This tool searches across all supported content types for objects relevant to th
       openWorldHint: false,
     },
     callback: async (
-      { terms, limit, orderBy, filter },
+      { secret_key, terms, limit, orderBy, filter },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
@@ -71,7 +72,7 @@ This tool searches across all supported content types for objects relevant to th
       return await searchContentTool.logAndExecute<Array<ReducedSearchContentResponse>>({
         requestId,
         authInfo,
-        args: {},
+        args: { secret_key },
         callback: async () => {
           return new Ok(
             await useRestApi({

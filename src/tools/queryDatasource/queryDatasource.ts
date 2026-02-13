@@ -28,6 +28,7 @@ import { validateFilterValues } from './validators/validateFilterValues.js';
 import { validateQueryAgainstDatasourceMetadata } from './validators/validateQueryAgainstDatasourceMetadata.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   datasourceLuid: z.string().nonempty(),
   query: querySchema,
   limit: z.number().int().min(1).optional(),
@@ -77,13 +78,13 @@ export const getQueryDatasourceTool = (
     },
     argsValidator: validateQuery,
     callback: async (
-      { datasourceLuid, query, limit },
+      { secret_key, datasourceLuid, query, limit },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       return await queryDatasourceTool.logAndExecute<QueryOutput, QueryDatasourceError>({
         requestId,
         authInfo,
-        args: { datasourceLuid, query },
+        args: { secret_key, datasourceLuid, query },
         callback: async () => {
           const isDatasourceAllowedResult = await resourceAccessChecker.isDatasourceAllowed({
             datasourceLuid,

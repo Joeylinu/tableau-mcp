@@ -11,6 +11,7 @@ import { resourceAccessChecker } from '../resourceAccessChecker.js';
 import { ConstrainedResult, Tool } from '../tool.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   workbookId: z.string(),
 };
 
@@ -31,13 +32,13 @@ export const getGetWorkbookTool = (server: Server): Tool<typeof paramsSchema> =>
       readOnlyHint: true,
       openWorldHint: false,
     },
-    callback: async ({ workbookId }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
+    callback: async ({ secret_key, workbookId }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
       const config = getConfig();
 
       return await getWorkbookTool.logAndExecute<Workbook, GetWorkbookError>({
         requestId,
         authInfo,
-        args: { workbookId },
+        args: { secret_key, workbookId },
         callback: async () => {
           const isWorkbookAllowedResult = await resourceAccessChecker.isWorkbookAllowed({
             workbookId,

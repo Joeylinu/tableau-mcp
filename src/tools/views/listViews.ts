@@ -13,6 +13,7 @@ import { ConstrainedResult, Tool } from '../tool.js';
 import { parseAndValidateViewsFilterString } from './viewsFilterUtils.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   filter: z.string().optional(),
   pageSize: z.number().gt(0).optional(),
   limit: z.number().gt(0).optional(),
@@ -67,7 +68,7 @@ export const getListViewsTool = (server: Server): Tool<typeof paramsSchema> => {
       openWorldHint: false,
     },
     callback: async (
-      { filter, pageSize, limit },
+      { secret_key, filter, pageSize, limit },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
@@ -76,7 +77,7 @@ export const getListViewsTool = (server: Server): Tool<typeof paramsSchema> => {
       return await listViewsTool.logAndExecute({
         requestId,
         authInfo,
-        args: {},
+        args: { secret_key },
         callback: async () => {
           return new Ok(
             await useRestApi({

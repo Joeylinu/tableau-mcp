@@ -11,6 +11,7 @@ import { constrainPulseDefinitions } from '../constrainPulseDefinitions.js';
 import { getPulseDisabledError } from '../getPulseDisabledError.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   metricDefinitionIds: z.array(z.string().length(36)).min(1),
   view: z.optional(z.enum(pulseMetricDefinitionViewEnum)),
 };
@@ -58,14 +59,14 @@ Retrieves a list of specific Pulse Metric Definitions using the Tableau REST API
       openWorldHint: false,
     },
     callback: async (
-      { view, metricDefinitionIds },
+      { secret_key, view, metricDefinitionIds },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
       return await listPulseMetricDefinitionsFromDefinitionIdsTool.logAndExecute({
         requestId,
         authInfo,
-        args: { metricDefinitionIds, view },
+        args: { secret_key, metricDefinitionIds, view },
         callback: async () => {
           return await useRestApi({
             config,

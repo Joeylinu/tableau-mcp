@@ -10,7 +10,19 @@ import { startExpressServer } from './server/express.js';
 import { getExceptionMessage } from './utils/getExceptionMessage.js';
 
 async function startServer(): Promise<void> {
-  dotenv.config();
+  // Support custom .env file via command line argument or ENV_FILE environment variable
+  // Usage: node build/index.js .env.site1
+  //    or: ENV_FILE=.env.site1 node build/index.js
+  const envFile = process.env.ENV_FILE || process.argv[2] || '.env';
+  const result = dotenv.config({ path: envFile });
+
+  if (result.error && envFile !== '.env') {
+    writeToStderr(`⚠️ Warning: Could not load env file: ${envFile}`);
+    writeToStderr(`⚠️ ${result.error.message}`);
+  } else if (!result.error && envFile !== '.env') {
+    writeToStderr(`✅ Loaded environment from: ${envFile}`);
+  }
+
   const config = getConfig();
 
   const logLevel = isLoggingLevel(config.defaultLogLevel) ? config.defaultLogLevel : 'debug';

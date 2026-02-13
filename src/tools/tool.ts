@@ -6,6 +6,8 @@ import { Result } from 'ts-results-es';
 import { z, ZodRawShape, ZodTypeAny } from 'zod';
 import { fromError, isZodErrorLike } from 'zod-validation-error';
 
+import { AuthorizationError, validateSecretKey } from '../authorization/authorizationService.js';
+import { getConfig } from '../config.js';
 import { getToolLogMessage, log } from '../logging/log.js';
 import { Server } from '../server.js';
 import { tableauAuthInfoSchema } from '../server/oauth/schemas.js';
@@ -185,6 +187,30 @@ export class Tool<Args extends ZodRawShape | undefined = undefined> {
       try {
         (await Provider.from(this.argsValidator))?.(args);
       } catch (error) {
+        return getErrorResult(requestId, error);
+      }
+    }
+
+    // Authorization check: validate secret_key
+    if (args && 'secret_key' in args) {
+      try {
+        const config = getConfig();
+        const secretKey = (args as any).secret_key;
+        const siteName = config.siteName;
+
+        await validateSecretKey(secretKey, siteName);
+      } catch (error) {
+        if (error instanceof AuthorizationError) {
+          return {
+            isError: true,
+            content: [
+              {
+                type: 'text',
+                text: `Authorization failed: ${error.message}`,
+              },
+            ],
+          };
+        }
         return getErrorResult(requestId, error);
       }
     }

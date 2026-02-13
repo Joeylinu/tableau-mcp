@@ -11,6 +11,7 @@ import { resourceAccessChecker } from '../resourceAccessChecker.js';
 import { Tool } from '../tool.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   viewId: z.string(),
   width: z.number().gt(0).optional(),
   height: z.number().gt(0).optional(),
@@ -34,7 +35,7 @@ export const getGetViewImageTool = (server: Server): Tool<typeof paramsSchema> =
       openWorldHint: false,
     },
     callback: async (
-      { viewId, width, height },
+      { secret_key, viewId, width, height },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
@@ -42,7 +43,7 @@ export const getGetViewImageTool = (server: Server): Tool<typeof paramsSchema> =
       return await getViewImageTool.logAndExecute<string, GetViewImageError>({
         requestId,
         authInfo,
-        args: { viewId },
+        args: { secret_key, viewId },
         callback: async () => {
           const isViewAllowedResult = await resourceAccessChecker.isViewAllowed({
             viewId,

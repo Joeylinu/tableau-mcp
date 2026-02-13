@@ -10,6 +10,7 @@ import { constrainPulseMetrics } from '../constrainPulseMetrics.js';
 import { getPulseDisabledError } from '../getPulseDisabledError.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   metricIds: z.array(z.string().length(36)),
 };
 
@@ -38,12 +39,12 @@ Retrieves a list of published Pulse Metrics from a list of metric IDs using the 
       readOnlyHint: true,
       openWorldHint: false,
     },
-    callback: async ({ metricIds }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
+    callback: async ({ secret_key, metricIds }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
       const config = getConfig();
       return await listPulseMetricsFromMetricIdsTool.logAndExecute({
         requestId,
         authInfo,
-        args: { metricIds },
+        args: { secret_key, metricIds },
         callback: async () => {
           return await useRestApi({
             config,

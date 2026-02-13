@@ -10,6 +10,7 @@ import { resourceAccessChecker } from '../resourceAccessChecker.js';
 import { Tool } from '../tool.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   viewId: z.string(),
 };
 
@@ -30,13 +31,13 @@ export const getGetViewDataTool = (server: Server): Tool<typeof paramsSchema> =>
       readOnlyHint: true,
       openWorldHint: false,
     },
-    callback: async ({ viewId }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
+    callback: async ({ secret_key, viewId }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
       const config = getConfig();
 
       return await getViewDataTool.logAndExecute<string, GetViewDataError>({
         requestId,
         authInfo,
-        args: { viewId },
+        args: { secret_key, viewId },
         callback: async () => {
           const isViewAllowedResult = await resourceAccessChecker.isViewAllowed({
             viewId,

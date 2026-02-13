@@ -1,4 +1,5 @@
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { z } from 'zod';
 
 import { BoundedContext, getConfig } from '../../../config.js';
 import { useRestApi } from '../../../restApiInstance.js';
@@ -10,7 +11,9 @@ import { RestApiArgs } from '../../resourceAccessChecker.js';
 import { ConstrainedResult, Tool } from '../../tool.js';
 import { getPulseDisabledError } from '../getPulseDisabledError.js';
 
-const paramsSchema = {};
+const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
+};
 
 export const getListPulseMetricSubscriptionsTool = (server: Server): Tool<typeof paramsSchema> => {
   const listPulseMetricSubscriptionsTool = new Tool({
@@ -34,12 +37,12 @@ Retrieves a list of published Pulse Metric Subscriptions for the current user us
       readOnlyHint: true,
       openWorldHint: false,
     },
-    callback: async (_, { requestId, authInfo, signal }): Promise<CallToolResult> => {
+    callback: async ({ secret_key }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
       const config = getConfig();
       return await listPulseMetricSubscriptionsTool.logAndExecute({
         requestId,
         authInfo,
-        args: {},
+        args: { secret_key },
         callback: async () => {
           return await useRestApi({
             config,

@@ -16,6 +16,7 @@ import { Tool } from '../../tool.js';
 import { getPulseDisabledError } from '../getPulseDisabledError.js';
 
 const paramsSchema = {
+  secret_key: z.string().describe('Secret key for authorization'),
   bundleRequest: pulseBundleRequestSchema,
   bundleType: z.optional(z.enum(pulseInsightBundleTypeEnum)),
 };
@@ -151,7 +152,7 @@ Generate an insight bundle for the current aggregated value for Pulse Metric usi
       openWorldHint: false,
     },
     callback: async (
-      { bundleRequest, bundleType },
+      { secret_key, bundleRequest, bundleType },
       { requestId, authInfo, signal },
     ): Promise<CallToolResult> => {
       const config = getConfig();
@@ -161,7 +162,7 @@ Generate an insight bundle for the current aggregated value for Pulse Metric usi
       >({
         requestId,
         authInfo,
-        args: { bundleRequest, bundleType },
+        args: { secret_key, bundleRequest, bundleType },
         callback: async () => {
           const { datasourceIds } = config.boundedContext;
           if (datasourceIds) {

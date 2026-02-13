@@ -1,0 +1,20 @@
+{
+  "name": "tableau-mcp",
+  "version": "1.14.5",
+  "bin": "build/index.js",
+  "pkg": {
+    "targets": [
+      "node22-macos-x64",
+      "node22-macos-arm64",
+      "node22-linux-x64",
+      "node22-win-x64"
+    ],
+    "outputPath": "dist-bin",
+    "assets": [
+      "node_modules/mysql2/**/*"
+    ],
+    "scripts": [
+      "build/**/*.js"
+    ]
+  }
+}
