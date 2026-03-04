@@ -39,15 +39,37 @@ export default class ViewsMethods extends AuthenticatedMethods<typeof viewsApis>
    *
    * @param {string} viewId The ID of the view to return an image for.
    * @param {string} siteId - The Tableau site ID
+   * @param {Record<string, string>} viewFilters - (Optional) 视图筛选器，键为字段名，值为筛选值。
+   *   Tableau REST API 支持通过 `vf_<fieldName>=<value>` 格式的查询参数传递视图筛选器。
+   *   由于字段名是动态的，有筛选器时直接使用 axios 发起请求。
    * @link https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_workbooks_and_views.htm#query_view_data
    */
   queryViewData = async ({
     viewId,
     siteId,
+    viewFilters,
   }: {
     viewId: string;
     siteId: string;
+    viewFilters?: Record<string, string>;
   }): Promise<string> => {
+    if (viewFilters && Object.keys(viewFilters).length > 0) {
+      // Tableau REST API 通过 vf_<fieldName>=<value> 格式的查询参数支持视图筛选
+      // 因字段名动态，绕过 Zodios 类型约束，直接使用 axios 发起请求
+      const filterParams: Record<string, string> = {};
+      for (const [key, value] of Object.entries(viewFilters)) {
+        filterParams[`vf_${key}`] = value;
+      }
+      const response = await this._apiClient.axios.get<string>(
+        `/sites/${siteId}/views/${viewId}/data`,
+        {
+          params: filterParams,
+          ...this.authHeader,
+        },
+      );
+      return response.data;
+    }
+
     return await this._apiClient.queryViewData({
       params: { siteId, viewId },
       ...this.authHeader,

@@ -1,7 +1,23 @@
 {
+  "language": "zh-CN",
   "permissions": {
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(rm -rf /)",
+      "Bash(rm -rf .)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -r *)",
+      "Bash(rm -r /)",
+      "Bash(rm -r .)",
+      "Bash(sudo *)"
+    ],
     "allow": [
-      "Bash(tee:*)"
+      "Bash(tee:*)",
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(npm ci *)",
+      "Bash(npm install *)",
+      "Bash(npx *)"
     ]
   }
 }

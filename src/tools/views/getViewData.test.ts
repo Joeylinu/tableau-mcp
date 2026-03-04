@@ -16,6 +16,12 @@ const mocks = vi.hoisted(() => ({
   mockGetView: vi.fn(),
   mockQueryViewData: vi.fn(),
   mockGetConfig: vi.fn(),
+  mockValidateSecretKey: vi.fn(),
+}));
+
+vi.mock('../../authorization/authorizationService.js', () => ({
+  validateSecretKey: mocks.mockValidateSecretKey,
+  AuthorizationError: class AuthorizationError extends Error {},
 }));
 
 vi.mock('../../restApiInstance.js', () => ({
@@ -69,6 +75,22 @@ describe('getViewDataTool', () => {
     expect(mocks.mockQueryViewData).toHaveBeenCalledWith({
       siteId: 'test-site-id',
       viewId: '4d18c547-bbb1-4187-ae5a-7f78b35adf2d',
+      viewFilters: undefined,
+    });
+  });
+
+  it('should pass viewFilters to queryViewData when provided', async () => {
+    mocks.mockQueryViewData.mockResolvedValue(mockViewData);
+    const viewFilters = { '日期': '2026-01-01,2026-02-01', Region: 'East' };
+    const result = await getToolResult({
+      viewId: '4d18c547-bbb1-4187-ae5a-7f78b35adf2d',
+      viewFilters,
+    });
+    expect(result.isError).toBe(false);
+    expect(mocks.mockQueryViewData).toHaveBeenCalledWith({
+      siteId: 'test-site-id',
+      viewId: '4d18c547-bbb1-4187-ae5a-7f78b35adf2d',
+      viewFilters,
     });
   });
 
@@ -106,10 +128,14 @@ describe('getViewDataTool', () => {
   });
 });
 
-async function getToolResult(params: { viewId: string }): Promise<CallToolResult> {
+async function getToolResult(params: {
+  viewId: string;
+  viewFilters?: Record<string, string>;
+}): Promise<CallToolResult> {
   const getViewDataTool = getGetViewDataTool(new Server());
   const callback = await Provider.from(getViewDataTool.callback);
-  return await callback(params, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return await callback(params as any, {
     signal: new AbortController().signal,
     requestId: 'test-request-id',
     sendNotification: vi.fn(),

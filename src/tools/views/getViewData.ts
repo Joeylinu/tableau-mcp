@@ -12,6 +12,12 @@ import { Tool } from '../tool.js';
 const paramsSchema = {
   secret_key: z.string().describe('Secret key for authorization'),
   viewId: z.string(),
+  viewFilters: z
+    .record(z.string())
+    .optional()
+    .describe(
+      'Optional view filters to apply when retrieving data. Key is the exact field name as it appears in the Tableau view, value is the filter value. For date ranges, use comma-separated start and end values like "2026-01-01,2026-02-01". Example: { "日期": "2026-01-01,2026-02-01", "Region": "East" }',
+    ),
 };
 
 export type GetViewDataError = {
@@ -24,14 +30,14 @@ export const getGetViewDataTool = (server: Server): Tool<typeof paramsSchema> =>
     server,
     name: 'get-view-data',
     description:
-      'Retrieves data in comma separated value (CSV) format for the specified view in a Tableau workbook.',
+      'Retrieves data in comma separated value (CSV) format for the specified view in a Tableau workbook. Supports optional view filters via viewFilters parameter.',
     paramsSchema,
     annotations: {
       title: 'Get View Data',
       readOnlyHint: true,
       openWorldHint: false,
     },
-    callback: async ({ secret_key, viewId }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
+    callback: async ({ secret_key, viewId, viewFilters }, { requestId, authInfo, signal }): Promise<CallToolResult> => {
       const config = getConfig();
 
       return await getViewDataTool.logAndExecute<string, GetViewDataError>({
@@ -63,6 +69,7 @@ export const getGetViewDataTool = (server: Server): Tool<typeof paramsSchema> =>
                 return await restApi.viewsMethods.queryViewData({
                   viewId,
                   siteId: restApi.siteId,
+                  viewFilters,
                 });
               },
             }),
